@@ -56,6 +56,7 @@ input.ok{border-color:var(--gn);background:#16a34a22}input.wn{border-color:var(-
 .lb{display:flex;align-items:center;gap:6px;white-space:nowrap}.lb span{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
 #rv{max-width:1000px;margin:0 auto;padding:16px}body.rep .w{display:none}.rpt h3{margin:18px 0 6px;font-size:14px;border-left:4px solid var(--rd);padding-left:8px}.rpt table{min-width:0;margin-bottom:6px}.rpt th,.rpt td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.rpt td{white-space:pre-wrap}
 .wf select{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
+.rr input.ro{flex:1 1 260px;width:auto;min-width:200px;text-align:left;font-weight:400;border-color:var(--rd)}
 .ft{color:var(--mu);font-size:11px;margin:12px 4px 24px}
 @media(max-width:700px){h1{font-size:26px}.ac{grid-template-columns:24px 1fr 30px}.ac input[data-c=w],.ac input[data-c=d]{grid-column:2}}
 .wf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wf label{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;display:flex;gap:6px;align-items:center}.wf input{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;width:64px;text-align:center}.wf .btn{padding:4px 12px}
@@ -158,7 +159,7 @@ $("pt").innerHTML=[1,2,3].map(n=>box("t"+n,"0"+n,n+"º turno","Comunicação","R
 $("tb").innerHTML=C.map((r,i)=>`<tr class="${i&&C[i-1][0]!=r[0]?"sep":""}"><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td class="c">${esc(r[4])}</td>${[["p","SLA (%)"],["a","ABS."],["s","SIN."]].map(c=>`<td><label class="lb"><span>${c[1]}</span><input data-i="${i}" data-c="${c[0]}" inputmode="decimal" aria-label="${c[1]}"></label></td>`).join("")}</tr>`).join("");
 
 const RES=[["p","Paleteiras"],["e","Empilhadeiras"],["i","Impressoras"],["c","Coletores"],["f","Fita gomada"],["b","Plástico bolha"],["l","Paletes"]];
-$("rc").innerHTML=RES.map(r=>`<div class="rr"><b>${r[1]}</b><label class="o">OK<input data-k="${r[0]}ok" inputmode="numeric" placeholder="0" aria-label="${r[1]} OK"></label><label class="n">NOK<input data-k="${r[0]}nok" inputmode="numeric" placeholder="0" aria-label="${r[1]} NOK"></label><span class="rp" id="rp${r[0]}"></span></div>`).join("");
+$("rc").innerHTML=RES.map(r=>`<div class="rr"><b>${r[1]}</b><label class="o">OK<input data-k="${r[0]}ok" inputmode="numeric" placeholder="0" aria-label="${r[1]} OK"></label><label class="n">NOK<input data-k="${r[0]}nok" inputmode="numeric" placeholder="0" aria-label="${r[1]} NOK"></label><span class="rp" id="rp${r[0]}"></span><input class="ro" data-k="${r[0]}obs" id="ro${r[0]}" placeholder="Observação sobre o NOK…" aria-label="${r[1]} observação" hidden></div>`).join("");
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const wk=s=>{const t=new Date(s+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7+3);const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/864e5-3+(f.getUTCDay()+6)%7)/7)};
 let D=iso(new Date()),S=null,db=null,unsub=null,tm=null,dirty=false,H=[],EY=0,EW=0,E={f:{}},eUnsub=null,eTm=null,eDirty=false;
@@ -177,7 +178,7 @@ function kpis(){
   const n=S.acts.length,d=S.acts.filter(a=>a.x).length,sm=c=>{let t=0,f=0;C.forEach((r,i)=>{const x=parseFloat(String(S.sla[i]?.[c]??"").replace(",","."));if(!isNaN(x)){t+=x;f++}});return f?t.toLocaleString("pt-BR",{maximumFractionDigits:2}):"—"};
   $("k3").textContent=sm("a");$("k4").textContent=sm("s");
   $("a1").textContent=n;$("a2").textContent=d;$("pb").style.width=(n?d/n*100:0)+"%";
-  RES.forEach(r=>{const o=Math.max(0,parseInt(S.f[r[0]+"ok"])||0),k=Math.max(0,parseInt(S.f[r[0]+"nok"])||0);$("rp"+r[0]).textContent=o+k?Math.round(o/(o+k)*100)+"% OK":""});
+  RES.forEach(r=>{const o=Math.max(0,parseInt(S.f[r[0]+"ok"])||0),k=Math.max(0,parseInt(S.f[r[0]+"nok"])||0);$("rp"+r[0]).textContent=o+k?Math.round(o/(o+k)*100)+"% OK":"";$("ro"+r[0]).hidden=!(k>0||(S.f[r[0]+"obs"]||"").trim())});
 }
 function renderActs(){
   $("acts").innerHTML=S.acts.length?S.acts.map((a,i)=>`<div class="ac ${a.x?"dn":""}"><input type="checkbox" data-a="${i}" data-c="x" ${a.x?"checked":""} aria-label="Concluída"><input data-a="${i}" data-c="t" placeholder="Ação" value="${esc(a.t)}"><input data-a="${i}" data-c="w" placeholder="Responsável" value="${esc(a.w)}"><input type="date" data-a="${i}" data-c="d" value="${esc(a.d)}"><button class="nop" data-del="${i}" title="Excluir">×</button></div>`).join(""):`<div class="emp"><b>Nenhuma ação cadastrada</b><br>Adicione o primeiro compromisso para acompanhar responsáveis, prazos e entregas.</div>`;
@@ -297,7 +298,7 @@ function mkPdf(secs,meta){
   np();cur.push(RD+" rg 0 "+(PH-6)+" "+PW+" 6 re f");
   tx("ANDREANI LOGÍSTICA",M,y-14,1,18,RD);tx("GEROT - Gestão Diária da Rotina",M,y-36,1,13,DK);tx(cl(meta),M,y-52,0,9,MU);y-=68;
   secs.forEach(s=>{
-    const wt=s[0]=="Gestão de recursos"?[3,1,1,1]:s[0]=="Plano de ação"?[5,2,1.2,1.2]:{1:[1],2:[1,5],4:[1,1,1,1],7:[1.1,3,1.2,1,1,1,1]}[s[1].length];
+    const wt=s[0]=="Gestão de recursos"?[2.2,0.8,0.8,0.8,4.4]:s[0]=="Plano de ação"?[5,2,1.2,1.2]:{1:[1],2:[1,5],4:[1,1,1,1],7:[1.1,3,1.2,1,1,1,1]}[s[1].length];
     const sm=wt.reduce((a,b)=>a+b,0),W=wt.map(x=>x/sm*tw),xs=[];let a=M;W.forEach(w=>{xs.push(a);a+=w});
     if(y<M+90)np();
     tx(cl(s[0]),M,y-12,1,11,DK);y-=20;
@@ -355,7 +356,7 @@ function repData(){
     ["Estratégia operacional - semana nº "+EW+" ("+EY+")",["Dia","Prioridade / orientação"],ne(DIAS.map((d,i)=>[d,E.f["s"+i]||""]))],
     ["Pontos de atenção",["Tema","Registro"],ne([["Comunicados",S.f.c||""],["Segurança",S.f.g||""],["Qualidade",S.f.r||""]])],
     ["Passagem de turno",["Turno","Gargalos e pendências"],ne([1,2,3].map(n=>[n+"º turno",S.f["t"+n]||""]))],
-    ["Gestão de recursos",["Recurso","OK","NOK","% OK"],RES.map(r=>[r[1],S.f[r[0]+"ok"]||"",S.f[r[0]+"nok"]||"",$("rp"+r[0]).textContent.replace(" OK","")]).filter(r=>r[1]||r[2])],
+    ["Gestão de recursos",["Recurso","OK","NOK","% OK","Observação (NOK)"],RES.map(r=>[r[1],S.f[r[0]+"ok"]||"",S.f[r[0]+"nok"]||"",$("rp"+r[0]).textContent.replace(" OK",""),S.f[r[0]+"obs"]||""]).filter(r=>r[1]||r[2]||r[4])],
     ["Outros recursos",["Observações"],S.f.rout&&S.f.rout.trim()?[[S.f.rout]]:[]],
     ["Plano de ação",["Ação","Responsável","Prazo","Status"],S.acts.filter(a=>(a.t||"").trim()).map(a=>[a.t,a.w||"-",a.d?fd(a.d):"-",a.x?"Concluída":"Em aberto"])],
     ["SLA por cliente (apontados)",["Local","Cliente","Meta","Unid.","SLA (%)","ABS.","SIN."],C.map((r,i)=>{const s=S.sla[i]||{};return [r[0],r[1],r[2],r[3],s.p||"",s.a||"",s.s||""]}).filter(r=>r[4]||r[5]||r[6]).map(r=>r.map(x=>x||"-"))]
